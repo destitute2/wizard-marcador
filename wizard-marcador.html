@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d17">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Wizard · Marcador</title>
+  <style>
+    :root {
+      --bg: #0b0d17;
+      --surface: #131728;
+      --surface-2: #1a2036;
+      --surface-3: #232b47;
+      --border: #27304d;
+      --border-soft: rgba(255, 245, 220, 0.07);
+      --text: #f4f1ea;
+      --muted: #9ba3be;
+      --gold: #e6b95c;
+      --gold-bright: #f5cf7b;
+      --gold-dim: rgba(230, 185, 92, 0.14);
+      --gold-border: rgba(230, 185, 92, 0.36);
+      --arcane: #818cf8;
+      --arcane-dim: rgba(129, 140, 248, 0.14);
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.13);
+      --danger: #fb7185;
+      --danger-bg: rgba(251, 113, 133, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --radius: 16px;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(ellipse 80% 420px at 50% -80px, rgba(26, 31, 61, 0.95), transparent 70%),
+        radial-gradient(ellipse 50% 260px at 50% -40px, rgba(230, 185, 92, 0.09), transparent 70%),
+        var(--bg);
+      background-repeat: no-repeat;
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: calc(18px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+      font-variant-numeric: tabular-nums;
+      overflow-x: clip;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .emblem { width: 36px; height: 36px; flex: none; filter: drop-shadow(0 0 10px rgba(230, 185, 92, 0.35)); }
+
+    .brand h1 {
+      font-family: var(--serif);
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .round-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--gold-dim);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-bright);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 11px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.15s ease, transform 0.08s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.96); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f3cd7a, #d99f3d);
+      color: #141008;
+      font-weight: 700;
+      padding: 13px 22px;
+      min-height: 46px;
+      font-size: 1rem;
+      box-shadow: 0 6px 18px rgba(217, 159, 61, 0.22);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 40px;
+      font-size: 0.88rem;
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-3); border-color: var(--gold-border); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      min-height: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .btn-ghost:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+
+    /* Card */
+    .card {
+      background: linear-gradient(180deg, rgba(255, 245, 220, 0.025), transparent 40%), var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 var(--border-soft);
+    }
+
+    .card-title {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle { font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; }
+
+    /* Setup */
+    .setup-grid { display: flex; flex-direction: column; gap: 20px; }
+    .setup-section { display: flex; flex-direction: column; gap: 8px; }
+
+    .setup-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .setup-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .hint { font-size: 0.85rem; color: var(--muted); }
+
+    .stepper { display: flex; align-items: center; gap: 6px; }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .step-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-bright); }
+
+    .num-input, .step-input, .name-field input {
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 16px;
+    }
+
+    .num-input, .step-input {
+      width: 56px;
+      height: 44px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .num-input::-webkit-outer-spin-button, .num-input::-webkit-inner-spin-button,
+    .step-input::-webkit-outer-spin-button, .step-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .num-input[type="number"], .step-input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .chip {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      min-height: 44px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-align: left;
+      line-height: 1.2;
+    }
+    .chip small { display: block; font-weight: 500; font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+    .chip.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold-bright); }
+    .chip.active small { color: var(--gold); }
+
+    .toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .toggle input { width: 22px; height: 22px; accent-color: #d99f3d; flex: none; margin-top: 1px; }
+    .toggle strong { display: block; font-size: 0.92rem; }
+    .toggle span { font-size: 0.8rem; color: var(--muted); }
+
+    .name-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .name-field { display: flex; align-items: center; gap: 8px; }
+    .name-field input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; }
+
+    .mini-dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+
+    .setup-error { color: var(--danger); font-size: 0.88rem; font-weight: 600; min-height: 1.2em; }
+
+    .actions-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Guide */
+    .guide-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .guide-head svg { width: 22px; height: 22px; flex: none; }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      margin: 12px 0 14px;
+    }
+
+    .tab {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 6px;
+      min-height: 42px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 9px;
+    }
+    .tab[aria-selected="true"] { background: var(--surface-3); color: var(--gold-bright); box-shadow: inset 0 0 0 1px var(--gold-border); }
+
+    .tabpanel { display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem; color: #d3d7e6; }
+    .tabpanel[hidden] { display: none; }
+
+    .guide-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .guide-block h3 {
+      font-family: var(--serif);
+      font-size: 0.98rem;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+    .guide-block ul { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+    .guide-block p + p, .guide-block p + ul, .guide-block ul + p { margin-top: 6px; }
+    .guide-block strong { color: var(--text); }
+    .guide-block em { color: var(--gold); font-style: normal; }
+
+    .score-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .score-demo div { border-radius: 10px; padding: 9px 11px; font-size: 0.85rem; }
+    .score-demo .good { background: var(--ok-bg); border: 1px solid rgba(52, 211, 153, 0.3); }
+    .score-demo .bad { background: var(--danger-bg); border: 1px solid rgba(251, 113, 133, 0.3); }
+    .score-demo b { display: block; font-size: 1.05rem; }
+    .score-demo .good b { color: var(--ok); }
+    .score-demo .bad b { color: var(--danger); }
+
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 6px; }
+    .mini-table th, .mini-table td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--border); }
+    .mini-table th { font-size: 0.72rem; color: var(--muted); }
+    .mini-table td:first-child, .mini-table th:first-child { text-align: left; }
+
+    /* Dialog */
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      width: min(680px, calc(100vw - 20px));
+      max-height: calc(100dvh - 24px);
+      margin: auto;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    dialog::backdrop { background: rgba(5, 6, 12, 0.72); }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+    /* Scoreboard */
+    .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      text-align: center;
+      position: relative;
+      min-width: 0;
+      box-shadow: inset 0 1px 0 var(--border-soft);
+    }
+
+    .player-card.leader {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, var(--gold-dim), var(--surface) 75%);
+      box-shadow: 0 0 0 1px var(--gold-border), 0 8px 24px rgba(230, 185, 92, 0.12);
+    }
+
+    .leader-tag {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .player-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-weight: 800;
+      color: #091017;
+      margin-bottom: 6px;
+    }
+
+    .player-name { font-weight: 700; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .player-score { font-family: var(--serif); font-size: 2rem; font-weight: 700; line-height: 1.15; }
+    .player-delta { margin-top: 4px; font-size: 0.78rem; font-weight: 600; min-height: 1.1em; }
+    .delta-pos { color: var(--ok); }
+    .delta-neg { color: var(--danger); }
+    .delta-zero { color: var(--muted); }
+
+    /* Round */
+    .phase-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .phase-badge { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); }
+    .dealer-tag { font-size: 0.82rem; font-weight: 600; color: var(--arcane); background: var(--arcane-dim); padding: 4px 10px; border-radius: 999px; }
+
+    .progress { height: 5px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+    .progress > i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); border-radius: 99px; transition: width 0.3s ease; }
+
+    .inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+
+    .player-input-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .input-player-head { display: flex; align-items: center; gap: 8px; font-weight: 700; max-width: 100%; }
+    .input-player-head span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .field-group { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; }
+    .field-label { font-size: 0.74rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .step-input { width: 54px; }
+
+    .preview-pts { font-size: 0.82rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+    .preview-ok { color: var(--ok); background: var(--ok-bg); }
+    .preview-bad { color: var(--danger); background: var(--danger-bg); }
+
+    .round-footer { display: flex; flex-direction: column; gap: 10px; }
+    .validation-stack { display: flex; flex-direction: column; gap: 8px; }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 10px;
+      flex-wrap: wrap;
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .status-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(52, 211, 153, 0.3); }
+    .status-error { background: var(--danger-bg); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.35); }
+    .status-warn { background: var(--warn-bg); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .status-neutral { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    /* Finished */
+    .podium-card { text-align: center; border-color: var(--gold); background: linear-gradient(180deg, var(--gold-dim), var(--surface) 70%); }
+    .podium-title { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; color: var(--gold-bright); }
+    .podium-sub { color: var(--muted); margin-bottom: 16px; font-size: 0.95rem; }
+    .podium-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Chart */
+    .chart-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chart-legend { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; font-size: 0.82rem; font-weight: 700; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .chart-wrap { width: 100%; overflow: hidden; }
+    .chart-svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+    .chart-grid-line { stroke: var(--border); stroke-width: 1; }
+    .chart-zero-line { stroke: #55608a; stroke-width: 1.25; stroke-dasharray: 4 4; }
+    .chart-axis-label { fill: var(--muted); font-size: 11px; font-weight: 600; }
+    .chart-guide { stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .chart-hit-band { fill: transparent; cursor: pointer; }
+
+    .chart-inspector { margin-top: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 0.85rem; }
+    .chart-inspector-title { font-weight: 700; color: var(--gold-bright); margin-bottom: 6px; }
+    .inspector-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 12px; }
+    .inspector-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .inspector-row span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* History */
+    .history-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .history-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.history { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table.history th, table.history td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table.history th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+    table.history th:first-child, table.history td:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+    table.history tbody tr:last-child td { border-bottom: none; }
+    .round-cell { font-weight: 700; color: var(--muted); }
+    .cell-main { font-weight: 800; font-size: 0.98rem; }
+    .cell-meta { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .empty-history { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 16px 0 6px; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 560px) {
+      body { padding-left: calc(10px + env(safe-area-inset-left)); padding-right: calc(10px + env(safe-area-inset-right)); }
+      .card { padding: 16px 14px; }
+      .brand h1 { font-size: 1.5rem; }
+      .header-actions { width: 100%; }
+      .header-actions button { flex: 1; }
+      .inputs-grid { grid-template-columns: 1fr; }
+      .player-input-box { padding: 12px; }
+      .field-group { flex-direction: row; justify-content: space-between; }
+      .step-btn { width: 46px; height: 44px; }
+      .num-input, .step-input { font-size: 18px; }
+      .scoreboard { gap: 8px; }
+      .scoreboard[data-players="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .scoreboard[data-players="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .scoreboard[data-players="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .scoreboard:not([data-players="2"]):not([data-players="3"]):not([data-players="4"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .player-card { padding: 10px 6px; }
+      .player-score { font-size: 1.5rem; }
+      .player-badge { width: 28px; height: 28px; font-size: 0.85rem; }
+      .player-name { font-size: 0.8rem; }
+      .leader-tag { font-size: 0.6rem; top: 4px; right: 5px; }
+      .tab { font-size: 0.78rem; padding: 8px 3px; }
+      .round-footer {
+        position: sticky;
+        bottom: calc(8px + env(safe-area-inset-bottom));
+        background: var(--surface-2);
+        border: 1px solid var(--gold-border);
+        border-radius: 14px;
+        padding: 10px;
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+        z-index: 5;
+      }
+      .round-footer .btn-primary { width: 100%; }
+      .actions-row { justify-content: stretch; }
+      #startGameBtn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <svg class="emblem" viewBox="0 0 40 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="gold-g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f5cf7b"/><stop offset="1" stop-color="#d99f3d"/>
+            </linearGradient>
+          </defs>
+          <path d="M20 2 L24.5 15.5 L38 20 L24.5 24.5 L20 38 L15.5 24.5 L2 20 L15.5 15.5 Z" fill="url(#gold-g)"/>
+          <circle cx="20" cy="20" r="3.2" fill="#0b0d17"/>
+        </svg>
+        <h1>Wizard</h1>
+        <span id="roundPill" class="round-pill hidden"></span>
+      </div>
+      <div class="header-actions">
+        <button id="rulesBtn" class="btn-secondary hidden" type="button">Reglas</button>
+        <button id="importCsvBtn" class="btn-secondary" type="button">Importar CSV</button>
+        <button id="exportCsvHeaderBtn" class="btn-secondary hidden" type="button">Exportar CSV</button>
+        <button id="newGameBtn" class="btn-secondary hidden" type="button">Nueva partida</button>
+        <input id="importCsvFile" type="file" accept=".csv,text/csv" class="hidden">
+      </div>
+    </header>
+
+    <!-- Setup Screen -->
+    <div id="setupView" class="container" style="gap:18px;">
+      <section class="card">
+        <div class="setup-grid">
+          <div>
+            <h2 class="card-title">Configurar partida</h2>
+            <p class="card-subtitle">Jugadores, baraja y rondas. El máximo de rondas es cartas de la baraja ÷ jugadores.</p>
+          </div>
+
+          <div class="setup-section">
+            <div class="setup-label">Número de jugadores</div>
+            <div class="setup-row">
+              <div class="stepper">
+                <button class="step-btn" type="button" data-setup-step="players" data-delta="-1" aria-label="Menos jugadores">−</button>
+                <input id="playerCountInput" class="num-input" type="number" inputmode="numeric" pattern="[0-9]*" min="2" max="10" value="3" aria-label="Número de jugadores">
+                <button class="step-btn" type="button" data-setup-step="players" data-delta="1" aria-label="Más jugadores">+</button>
+              </div>
+              <span class="hint">de 2 a 10</span>
+            </div>
+          </div>
+
+          <div class="setup-section">
+            <div class="setup-label">Nombres</div>
+            <div id="nameGrid" class="name-grid"></div>
+          </div>
+
+          <div class="setup-section">
+            <div class="setup-label">Baraja</div>
+            <div id="deckChips" class="chip-row"></div>
+            <div class="setup-row" style="margin-top: 4px;">
+              <span class="hint">Cartas exactas:</span>
+              <div class="stepper">
+                <button class="step-btn" type="button" data-setup-step="deck" data-delta="-1" aria-label="Menos cartas">−</button>
+                <input id="deckSizeInput" class="num-input" type="number" inputmode="numeric" pattern="[0-9]*" min="10" max="120" value="60" aria-label="Número de cartas de la baraja">
+                <button class="step-btn" type="button" data-setup-step="deck" data-delta="1" aria-label="Más cartas">+</button>
+              </div>
+              <span class="hint">de 10 a 120</span>
+            </div>
+            <span class="hint">¿No tienes la baraja original de 60 cartas? Elige un formato o indica el número exacto (ver guía abajo).</span>
+          </div>
+
+          <div class="setup-section">
+            <div class="setup-label">Rondas</div>
+            <div class="setup-row">
+              <div class="stepper">
+                <button class="step-btn" type="button" data-setup-step="rounds" data-delta="-1" aria-label="Menos rondas">−</button>
+                <input id="maxRoundsInput" class="num-input" type="number" inputmode="numeric" pattern="[0-9]*" min="1" value="20" aria-label="Rondas">
+                <button class="step-btn" type="button" data-setup-step="rounds" data-delta="1" aria-label="Más rondas">+</button>
+              </div>
+              <button id="maxRoundsBtn" type="button" class="btn-secondary">Máx.</button>
+              <span id="roundsHint" class="hint"></span>
+            </div>
+          </div>
+
+          <label class="toggle">
+            <input id="forbidEvenBids" type="checkbox" checked>
+            <div>
+              <strong>Impedir suma exacta de apuestas</strong>
+              <span>Variante «sin empate»: la suma de apuestas debe ser distinta al número de cartas.</span>
+            </div>
+          </label>
+
+          <div id="setupError" class="setup-error"></div>
+          <div class="actions-row">
+            <button id="startGameBtn" class="btn-primary" type="button">Empezar partida</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="guideSetup"></section>
+    </div>
+
+    <!-- Active Game View -->
+    <main id="gameView" class="hidden" style="display: flex; flex-direction: column; gap: 18px;">
+      <section class="scoreboard" id="scoreboard"></section>
+
+      <section id="finishedCard" class="card podium-card hidden">
+        <h2 class="podium-title" id="winnerTitle">¡Partida terminada!</h2>
+        <p class="podium-sub" id="winnerSubtitle"></p>
+        <div class="podium-actions">
+          <button id="extendRoundBtn" class="btn-secondary" type="button">+1 ronda extra</button>
+          <button id="playAgainBtn" class="btn-primary" type="button">Nueva partida</button>
+        </div>
+      </section>
+
+      <section id="roundCard" class="card">
+        <div class="phase-header">
+          <div>
+            <div class="phase-badge">Ronda en curso</div>
+            <h2 class="card-title" id="roundTitle">Ronda 1 · 1 carta</h2>
+          </div>
+          <span class="dealer-tag" id="dealerTag"></span>
+        </div>
+        <div class="progress" aria-hidden="true"><i id="progressBar" style="width:0%"></i></div>
+
+        <div class="inputs-grid" id="inputsGrid"></div>
+
+        <div class="round-footer">
+          <div class="validation-stack">
+            <div id="bidsValidationBar" class="status-bar"></div>
+            <div id="winsValidationBar" class="status-bar"></div>
+          </div>
+          <div class="actions-row">
+            <button id="saveRoundBtn" class="btn-primary" type="button">Guardar ronda</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="chart-header">
+          <h2 class="card-title" style="margin-bottom: 0;">Progreso de puntuación</h2>
+          <div class="chart-legend" id="chartLegend"></div>
+        </div>
+        <div class="chart-wrap" id="chartContainer"></div>
+        <div class="chart-inspector hidden" id="chartInspector"></div>
+      </section>
+
+      <section class="card">
+        <div class="history-header">
+          <h2 class="card-title" style="margin-bottom: 0;">Historial de rondas</h2>
+          <div class="history-actions">
+            <button id="exportCsvBtn" class="btn-secondary hidden" type="button">Exportar CSV</button>
+            <button id="undoRoundBtn" class="btn-ghost hidden" type="button">Deshacer última ronda</button>
+          </div>
+        </div>
+        <div id="historyContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="rulesModal" aria-label="Guía de Wizard">
+    <div class="dialog-head">
+      <h2 class="card-title" style="margin:0">Guía de Wizard</h2>
+      <button id="closeRulesBtn" class="btn-secondary" type="button">Cerrar</button>
+    </div>
+    <div id="guideModal"></div>
+  </dialog>
+
+  <script>
+    const MIN_PLAYERS = 2;
+    const MAX_PLAYERS = 10;
+    const MIN_DECK = 10;
+    const MAX_DECK = 120;
+    const TOTAL_CARDS = 60;
+    const PALETTE = ["#34d399", "#38bdf8", "#f5b841", "#f472b6", "#a78bfa", "#fb923c", "#2dd4bf", "#fb7185", "#a3e635", "#c084fc"];
+    const STORAGE_KEY = "wizard_marcador_v1";
+    const DEFAULT_NAMES = ["Jugador 1", "Jugador 2", "Jugador 3"];
+    const DECKS = [
+      { size: 60, label: "Wizard · 60", note: "Baraja original" },
+      { size: 54, label: "Francesa + 2 comodines · 54", note: "52 + 2 jokers" },
+      { size: 52, label: "Francesa · 52", note: "Sin comodines" },
+      { size: 48, label: "Española · 48", note: "Con 8 y 9" },
+      { size: 40, label: "Española · 40", note: "Baraja clásica" }
+    ];
+
+    /** Máximo de rondas posible para un número de jugadores y tamaño de baraja. */
+    function maxRoundsFor(n, deckSize) {
+      const deck = deckSize || (typeof state !== "undefined" && state.deckSize) || TOTAL_CARDS;
+      return Math.max(1, Math.floor(deck / n));
+    }
+
+    function zeroMap(players) {
+      const m = {};
+      players.forEach((p) => { m[p] = 0; });
+      return m;
+    }
+
+    function createEmptyState() {
+      return {
+        started: false,
+        players: [...DEFAULT_NAMES],
+        deckSize: TOTAL_CARDS,
+        forbidEvenBids: true,
+        maxRounds: Math.floor(TOTAL_CARDS / DEFAULT_NAMES.length),
+        currentBids: zeroMap(DEFAULT_NAMES),
+        currentWins: zeroMap(DEFAULT_NAMES),
+        rounds: []
+      };
+    }
+
+    let state = loadState();
+    let selectedChartStep = null;
+
+    function playerColor(name) {
+      const idx = state.players.indexOf(name);
+      return PALETTE[(idx < 0 ? 0 : idx) % PALETTE.length];
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function initialOf(name) { return Array.from(name)[0].toUpperCase(); }
+
+    /**
+     * Calcula los puntos de un jugador en una ronda según su apuesta y victorias reales.
+     * - Si acierta: 20 + 10 * wins
+     * - Si falla: -10 * |wins - bid|
+     */
+    function calculateRoundScore(bid, wins) {
+      if (wins === bid) return 20 + 10 * wins;
+      return -10 * Math.abs(wins - bid);
+    }
+
+    function formatSigned(value) { return value > 0 ? `+${value}` : String(value); }
+
+    function pluralize(count, singular, plural) { return count === 1 ? `${count} ${singular}` : `${count} ${plural}`; }
+
+    function sumValues(map) { return state.players.reduce((acc, p) => acc + (Number(map[p]) || 0), 0); }
+
+    function getCurrentRoundNumber() { return state.rounds.length + 1; }
+
+    function isGameFinished() { return state.started && state.rounds.length >= state.maxRounds; }
+
+    function getTotals() {
+      if (state.rounds.length === 0) return zeroMap(state.players);
+      return state.rounds[state.rounds.length - 1].totals;
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) { /* almacenamiento restringido */ }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createEmptyState();
+        const parsed = JSON.parse(raw);
+        if (typeof parsed !== "object" || parsed === null || !Array.isArray(parsed.rounds)) return createEmptyState();
+        const merged = { ...createEmptyState(), ...parsed };
+        if (!Array.isArray(merged.players) || merged.players.length < MIN_PLAYERS) merged.players = [...DEFAULT_NAMES];
+        if (!Number.isInteger(merged.deckSize) || merged.deckSize < MIN_DECK || merged.deckSize > MAX_DECK) merged.deckSize = TOTAL_CARDS;
+        if (typeof merged.forbidEvenBids !== "boolean") merged.forbidEvenBids = true;
+        const limit = maxRoundsFor(merged.players.length, merged.deckSize);
+        if (!Number.isInteger(merged.maxRounds) || merged.maxRounds < 1) merged.maxRounds = limit;
+        merged.maxRounds = Math.min(Math.max(merged.maxRounds, merged.rounds.length), Math.max(limit, merged.rounds.length));
+        const fill = (map) => {
+          const out = {};
+          merged.players.forEach((p) => { out[p] = Number.isInteger(map && map[p]) && map[p] >= 0 ? map[p] : 0; });
+          return out;
+        };
+        merged.currentBids = fill(merged.currentBids);
+        merged.currentWins = fill(merged.currentWins);
+        return merged;
+      } catch (_) {
+        return createEmptyState();
+      }
+    }
+
+    // DOM references
+    const $ = (id) => document.getElementById(id);
+    const setupView = $("setupView");
+    const gameView = $("gameView");
+    const roundPill = $("roundPill");
+    const newGameBtn = $("newGameBtn");
+    const rulesBtn = $("rulesBtn");
+    const importCsvBtn = $("importCsvBtn");
+    const importCsvFile = $("importCsvFile");
+    const exportCsvHeaderBtn = $("exportCsvHeaderBtn");
+    const playerCountInput = $("playerCountInput");
+    const nameGrid = $("nameGrid");
+    const deckChips = $("deckChips");
+    const deckSizeInput = $("deckSizeInput");
+    const forbidEvenInput = $("forbidEvenBids");
+    const maxRoundsInput = $("maxRoundsInput");
+    const maxRoundsBtn = $("maxRoundsBtn");
+    const roundsHint = $("roundsHint");
+    const setupError = $("setupError");
+    const startGameBtn = $("startGameBtn");
+    const scoreboardEl = $("scoreboard");
+    const finishedCard = $("finishedCard");
+    const winnerTitle = $("winnerTitle");
+    const winnerSubtitle = $("winnerSubtitle");
+    const extendRoundBtn = $("extendRoundBtn");
+    const playAgainBtn = $("playAgainBtn");
+    const roundCard = $("roundCard");
+    const roundTitle = $("roundTitle");
+    const dealerTag = $("dealerTag");
+    const progressBar = $("progressBar");
+    const inputsGrid = $("inputsGrid");
+    const bidsValidationBar = $("bidsValidationBar");
+    const winsValidationBar = $("winsValidationBar");
+    const saveRoundBtn = $("saveRoundBtn");
+    const chartLegend = $("chartLegend");
+    const chartContainer = $("chartContainer");
+    const chartInspector = $("chartInspector");
+    const exportCsvBtn = $("exportCsvBtn");
+    const undoRoundBtn = $("undoRoundBtn");
+    const historyContainer = $("historyContainer");
+    const rulesModal = $("rulesModal");
+
+    // ---------- Guía de Wizard ----------
+
+    function maxRoundsTable() {
+      const decks = [60, 54, 52, 48, 40];
+      const rows = [3, 4, 5, 6].map((n) =>
+        `<tr><td>${n} jugadores</td>${decks.map((d) => `<td>${Math.floor(d / n)}</td>`).join("")}</tr>`).join("");
+      return `<table class="mini-table"><thead><tr><th>Rondas máx.</th>${decks.map((d) => `<th>${d}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    function guidePanels() {
+      return {
+        normas: `
+          <div class="guide-block">
+            <h3>La baraja (60 cartas)</h3>
+            <ul>
+              <li><strong>4 palos</strong> con cartas del 1 al 13 (52 cartas).</li>
+              <li><strong>4 Magos</strong>: ganan siempre la baza. Si salen varios, gana el primero jugado.</li>
+              <li><strong>4 Bufones</strong>: pierden siempre. Si solo hay Bufones, gana el primero jugado.</li>
+            </ul>
+          </div>
+          <div class="guide-block">
+            <h3>Rondas y triunfo</h3>
+            <ul>
+              <li>En la ronda <strong>n</strong> se reparten <strong>n cartas</strong> a cada jugador. El repartidor rota.</li>
+              <li>Se destapa la siguiente carta: su palo es el <em>triunfo</em>. Si es Mago, elige el repartidor; si es Bufón, o no quedan cartas (última ronda posible), se juega <strong>sin triunfo</strong>.</li>
+              <li>Cada jugador apuesta cuántas bazas ganará, empezando por el que está a la izquierda del repartidor.</li>
+            </ul>
+          </div>
+          <div class="guide-block">
+            <h3>Jugar las bazas</h3>
+            <ul>
+              <li>Hay que <strong>seguir el palo</strong> de salida si se puede. Magos y Bufones se pueden jugar siempre.</li>
+              <li>Gana la baza el Mago, o si no, el triunfo más alto, o si no, la carta más alta del palo de salida.</li>
+              <li>Si abre un Bufón, el palo lo marca la primera carta normal que se juegue.</li>
+            </ul>
+          </div>
+          <div class="guide-block">
+            <h3>Puntuación</h3>
+            <div class="score-demo">
+              <div class="good"><b>+20 + 10 por baza</b>Aciertas tu apuesta (0 → +20, 2 → +40…)</div>
+              <div class="bad"><b>−10 por baza de error</b>Pides 3 y ganas 1 → −20</div>
+            </div>
+          </div>`,
+        variaciones: `
+          <div class="guide-block">
+            <h3>Sin empate (la que usa la app)</h3>
+            <p>La suma de apuestas no puede igualar el número de cartas: así alguien siempre falla. Se puede desactivar en la configuración (regla estándar sin restricción).</p>
+          </div>
+          <div class="guide-block">
+            <h3>Apuestas simultáneas</h3>
+            <p>Todos apuestan a la vez (con los dedos o en papel) para evitar la ventaja del último en apostar.</p>
+          </div>
+          <div class="guide-block">
+            <h3>Primera ronda a ciegas</h3>
+            <p>Con 1 carta, cada jugador se la pone en la frente: ve las de los demás pero no la suya.</p>
+          </div>
+          <div class="guide-block">
+            <h3>Partida corta o pirámide</h3>
+            <ul>
+              <li><strong>Corta</strong>: limita las rondas (p. ej. 10) con el campo «Rondas».</li>
+              <li><strong>Solo impares</strong> o solo hasta cierto tope, para jugar más rápido.</li>
+              <li><strong>Pirámide</strong>: sube hasta un tope y baja de nuevo hasta 1 (anota las rondas por separado).</li>
+            </ul>
+          </div>`,
+        sinbaraja: `
+          <div class="guide-block">
+            <h3>Baraja francesa de 52 o 54</h3>
+            <ul>
+              <li>Con <strong>54</strong> cartas, los <strong>2 comodines</strong> hacen de Magos.</li>
+              <li>Si quieres Bufones, designa los cuatro <strong>2</strong> (o los Ases) como Bufones y quítalos del rango normal. Y si no, juega sin ellos.</li>
+              <li>Con <strong>52</strong> cartas sin especiales, las mismas reglas funcionan igual.</li>
+            </ul>
+          </div>
+          <div class="guide-block">
+            <h3>Reconstruir las 60 con francesas</h3>
+            <p>Una baraja de 52 + <strong>4 comodines</strong> (Magos) + <strong>4 cartas de otro dorso</strong> o papelitos (Bufones) = 60 cartas.</p>
+          </div>
+          <div class="guide-block">
+            <h3>Baraja española (40 o 48)</h3>
+            <p>Juega sin cartas especiales (como <em>La Podrida</em> / <em>Oh Hell</em>): mismo triunfo, apuestas y puntos. Si trae comodines, úsalos como Magos.</p>
+          </div>
+          <div class="guide-block">
+            <h3>Ajusta las rondas</h3>
+            <p>Elige tu baraja en la configuración: el máximo de rondas se recalcula (cartas ÷ jugadores). Para dejar siempre carta de triunfo, es mejor no llegar al máximo exacto.</p>
+            ${maxRoundsTable()}
+          </div>`
+      };
+    }
+
+    function renderWizardGuide(container, prefix) {
+      const panels = guidePanels();
+      const tabs = [["normas", "Normas"], ["variaciones", "Variaciones"], ["sinbaraja", "Sin baraja original"]];
+      container.innerHTML = `
+        <div class="guide-head">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 L24.5 15.5 L38 20 L24.5 24.5 L20 38 L15.5 24.5 L2 20 L15.5 15.5 Z" fill="#e6b95c"/></svg>
+          <h2 class="card-title" style="margin:0">Guía de Wizard</h2>
+        </div>
+        <p class="card-subtitle" style="margin:0">Normas, variaciones y ajustes si no tienes la baraja completa.</p>
+        <div class="tabs" role="tablist">
+          ${tabs.map(([k, label], i) => `<button class="tab" type="button" role="tab" id="${prefix}-tab-${k}" aria-controls="${prefix}-panel-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${k}">${label}</button>`).join("")}
+        </div>
+        ${tabs.map(([k], i) => `<div class="tabpanel" role="tabpanel" id="${prefix}-panel-${k}" aria-labelledby="${prefix}-tab-${k}" ${i === 0 ? "" : "hidden"}>${panels[k]}</div>`).join("")}`;
+
+      const tabEls = Array.from(container.querySelectorAll(".tab"));
+      const select = (key, focus) => {
+        tabEls.forEach((t) => {
+          const on = t.dataset.tab === key;
+          t.setAttribute("aria-selected", String(on));
+          t.tabIndex = on ? 0 : -1;
+          if (on && focus) t.focus();
+        });
+        container.querySelectorAll(".tabpanel").forEach((p) => { p.hidden = p.id !== `${prefix}-panel-${key}`; });
+      };
+      tabEls.forEach((t, i) => {
+        t.addEventListener("click", () => select(t.dataset.tab, false));
+        t.addEventListener("keydown", (e) => {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          const next = tabEls[(i + (e.key === "ArrowRight" ? 1 : -1) + tabEls.length) % tabEls.length];
+          select(next.dataset.tab, true);
+        });
+      });
+    }
+
+    renderWizardGuide($("guideSetup"), "gs");
+    renderWizardGuide($("guideModal"), "gm");
+
+    rulesBtn.addEventListener("click", () => { if (rulesModal.showModal) rulesModal.showModal(); else rulesModal.setAttribute("open", ""); });
+    $("closeRulesBtn").addEventListener("click", () => rulesModal.close());
+    rulesModal.addEventListener("click", (e) => { if (e.target === rulesModal) rulesModal.close(); });
+
+    // ---------- Configuración ----------
+
+    let setupDeck = state.deckSize;
+    let lastSetupMax = maxRoundsFor(state.players.length, setupDeck);
+
+    function readPlayerCount() {
+      let n = parseInt(playerCountInput.value, 10);
+      if (Number.isNaN(n)) n = 3;
+      return Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, n));
+    }
+
+    function currentNameInputs() { return Array.from(nameGrid.querySelectorAll("input")); }
+
+    function nameFieldHtml(value, i) {
+      return `
+        <label class="name-field">
+          <span class="mini-dot" style="background:${PALETTE[i % PALETTE.length]}"></span>
+          <input type="text" maxlength="20" value="${escapeHtml(value)}" aria-label="Nombre del jugador ${i + 1}" autocomplete="off">
+        </label>`;
+    }
+
+    function renderNameInputs() {
+      const n = readPlayerCount();
+      const previous = currentNameInputs().map((i) => i.value);
+      let html = "";
+      for (let i = 0; i < n; i++) {
+        html += nameFieldHtml(i < previous.length ? previous[i] : (DEFAULT_NAMES[i] || `Jugador ${i + 1}`), i);
+      }
+      nameGrid.innerHTML = html;
+    }
+
+    function readDeckSize() {
+      let d = parseInt(deckSizeInput.value, 10);
+      if (Number.isNaN(d)) d = TOTAL_CARDS;
+      return Math.min(MAX_DECK, Math.max(MIN_DECK, d));
+    }
+
+    function renderDeckChips() {
+      const isPreset = DECKS.some((d) => d.size === setupDeck);
+      const list = isPreset ? DECKS : [...DECKS, { size: setupDeck, label: `Personalizada · ${setupDeck}`, note: "A medida" }];
+      deckChips.innerHTML = list.map((d) =>
+        `<button type="button" class="chip ${d.size === setupDeck ? "active" : ""}" data-deck="${d.size}" aria-pressed="${d.size === setupDeck}">${d.label}<small>${d.note}</small></button>`).join("");
+    }
+
+    function updateRoundsLimit() {
+      const n = readPlayerCount();
+      const max = maxRoundsFor(n, setupDeck);
+      maxRoundsInput.max = max;
+      roundsHint.textContent = `Máx. ${max} (${setupDeck} ÷ ${n})`;
+      let v = parseInt(maxRoundsInput.value, 10);
+      if (Number.isNaN(v) || v < 1) v = 1;
+      if (v > max) v = max;
+      maxRoundsInput.value = v;
+      lastSetupMax = max;
+    }
+
+    /** Aplica cambios de jugadores o baraja conservando "máximo" si estaba seleccionado. */
+    function onSetupStructureChange() {
+      const wasAtMax = parseInt(maxRoundsInput.value, 10) >= lastSetupMax;
+      playerCountInput.value = readPlayerCount();
+      deckSizeInput.value = setupDeck;
+      if (currentNameInputs().length !== readPlayerCount()) renderNameInputs();
+      renderDeckChips();
+      const newMax = maxRoundsFor(readPlayerCount(), setupDeck);
+      if (wasAtMax) maxRoundsInput.value = newMax;
+      updateRoundsLimit();
+    }
+
+    playerCountInput.addEventListener("change", onSetupStructureChange);
+    deckSizeInput.addEventListener("change", () => {
+      setupDeck = readDeckSize();
+      onSetupStructureChange();
+    });
+    maxRoundsInput.addEventListener("change", updateRoundsLimit);
+    maxRoundsBtn.addEventListener("click", () => { maxRoundsInput.value = maxRoundsFor(readPlayerCount(), setupDeck); updateRoundsLimit(); });
+
+    document.querySelectorAll("[data-setup-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = Number(btn.dataset.delta);
+        if (btn.dataset.setupStep === "players") {
+          playerCountInput.value = readPlayerCount() + delta;
+          onSetupStructureChange();
+        } else if (btn.dataset.setupStep === "deck") {
+          deckSizeInput.value = readDeckSize() + delta;
+          setupDeck = readDeckSize();
+          onSetupStructureChange();
+        } else {
+          maxRoundsInput.value = (parseInt(maxRoundsInput.value, 10) || 1) + delta;
+          updateRoundsLimit();
+        }
+      });
+    });
+
+    deckChips.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-deck]");
+      if (!chip) return;
+      setupDeck = Number(chip.dataset.deck);
+      onSetupStructureChange();
+    });
+
+    startGameBtn.addEventListener("click", () => {
+      const names = currentNameInputs().map((i) => i.value.trim());
+      if (names.some((n) => n === "")) { setupError.textContent = "Todos los jugadores necesitan un nombre."; return; }
+      if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) { setupError.textContent = "Los nombres deben ser distintos entre sí."; return; }
+      setupError.textContent = "";
+      updateRoundsLimit();
+
+      state = createEmptyState();
+      state.started = true;
+      state.players = names;
+      state.deckSize = setupDeck;
+      state.forbidEvenBids = forbidEvenInput.checked;
+      state.maxRounds = parseInt(maxRoundsInput.value, 10);
+      state.currentBids = zeroMap(names);
+      state.currentWins = zeroMap(names);
+      selectedChartStep = null;
+      saveState();
+      render();
+      window.scrollTo(0, 0);
+    });
+
+    function requestNewGame() {
+      if (state.rounds.length > 0 && !isGameFinished()) {
+        if (!window.confirm("¿Seguro que quieres empezar una partida nueva? Se perderá el progreso actual. (Puedes exportarla antes a CSV.)")) return;
+      }
+      const prev = state;
+      state = createEmptyState();
+      state.players = prev.players;
+      state.deckSize = prev.deckSize;
+      state.forbidEvenBids = prev.forbidEvenBids;
+      state.maxRounds = Math.min(prev.maxRounds, maxRoundsFor(prev.players.length, prev.deckSize));
+      state.currentBids = zeroMap(prev.players);
+      state.currentWins = zeroMap(prev.players);
+      selectedChartStep = null;
+      saveState();
+      fillSetupFromState();
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function fillSetupFromState() {
+      playerCountInput.value = state.players.length;
+      nameGrid.innerHTML = state.players.map((name, i) => nameFieldHtml(name, i)).join("");
+      setupDeck = state.deckSize;
+      deckSizeInput.value = setupDeck;
+      forbidEvenInput.checked = state.forbidEvenBids;
+      renderDeckChips();
+      maxRoundsInput.value = state.maxRounds;
+      updateRoundsLimit();
+    }
+
+    newGameBtn.addEventListener("click", requestNewGame);
+    playAgainBtn.addEventListener("click", requestNewGame);
+
+    extendRoundBtn.addEventListener("click", () => {
+      if (state.maxRounds >= maxRoundsFor(state.players.length, state.deckSize)) return;
+      state.maxRounds += 1;
+      state.currentBids = zeroMap(state.players);
+      state.currentWins = zeroMap(state.players);
+      saveState();
+      render();
+    });
+
+    // ---------- CSV ----------
+
+    function csvEscape(value) {
+      const s = String(value);
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function exportRoundsToCsv() {
+      if (!state.started) return;
+      const header = ["Ronda", "Cartas"];
+      state.players.forEach((p) => header.push(`${p}_Apuesta`, `${p}_Victorias`, `${p}_Puntos`, `${p}_Total`));
+      header.push("Max_Rondas");
+
+      const lines = [header.map(csvEscape).join(",")];
+      state.rounds.forEach((r) => {
+        const row = [r.round, r.round];
+        state.players.forEach((p) => row.push(r.bids[p], r.wins[p], r.points[p], r.totals[p]));
+        row.push(state.maxRounds);
+        lines.push(row.map(csvEscape).join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `marcador-wizard-ronda-${state.rounds.length}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    exportCsvBtn.addEventListener("click", exportRoundsToCsv);
+    exportCsvHeaderBtn.addEventListener("click", exportRoundsToCsv);
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (inQuotes) {
+          if (c === '"') {
+            if (text[i + 1] === '"') { field += '"'; i++; } else { inQuotes = false; }
+          } else {
+            field += c;
+          }
+        } else if (c === '"') {
+          inQuotes = true;
+        } else if (c === ",") {
+          row.push(field); field = "";
+        } else if (c === "\n" || c === "\r") {
+          if (c === "\r" && text[i + 1] === "\n") i++;
+          row.push(field); field = "";
+          rows.push(row); row = [];
+        } else {
+          field += c;
+        }
+      }
+      if (field !== "" || row.length > 0) { row.push(field); rows.push(row); }
+      return rows.filter((r) => r.some((f) => f.trim() !== ""));
+    }
+
+    /**
+     * Convierte un CSV en un estado de partida. Lanza Error con mensaje en español si es inválido.
+     * Los puntos y totales se recalculan a partir de apuestas y victorias.
+     */
+    function buildStateFromCsv(text) {
+      const rows = parseCsv(text.replace(/^\uFEFF/, ""));
+      if (rows.length === 0) throw new Error("El archivo está vacío.");
+
+      const header = rows[0].map((h) => h.trim());
+      if (header[0] !== "Ronda" || header[1] !== "Cartas") throw new Error("Cabecera no reconocida: debe empezar por Ronda,Cartas.");
+
+      let end = header.length;
+      const maxColumn = header.indexOf("Max_Rondas");
+      if (maxColumn !== -1) end = maxColumn;
+      if ((end - 2) % 4 !== 0 || end <= 2) throw new Error("Las columnas de jugadores no son válidas.");
+
+      const players = [];
+      const suffixes = ["_Apuesta", "_Victorias", "_Puntos", "_Total"];
+      for (let c = 2; c < end; c += 4) {
+        const first = header[c];
+        if (!first.endsWith(suffixes[0])) throw new Error(`Columna inesperada: ${first}`);
+        const name = first.slice(0, -suffixes[0].length);
+        suffixes.forEach((s, k) => {
+          if (header[c + k] !== name + s) throw new Error(`Columna inesperada: ${header[c + k]}`);
+        });
+        players.push(name);
+      }
+      if (players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) throw new Error(`El número de jugadores debe estar entre ${MIN_PLAYERS} y ${MAX_PLAYERS}.`);
+      if (new Set(players.map((p) => p.toLowerCase())).size !== players.length || players.some((p) => p === "")) throw new Error("Los nombres de jugador están vacíos o repetidos.");
+
+      const limit = maxRoundsFor(players.length, TOTAL_CARDS);
+      const data = rows.slice(1);
+      if (data.length > limit) throw new Error(`Hay ${data.length} rondas, pero con ${players.length} jugadores el máximo es ${limit}.`);
+
+      const toInt = (v, label, rowNum) => {
+        const n = Number(String(v).trim());
+        if (!Number.isInteger(n) || n < 0) throw new Error(`Fila ${rowNum}: valor inválido en ${label}.`);
+        return n;
+      };
+
+      const rounds = [];
+      let totals = zeroMap(players);
+      let declaredMax = null;
+      let forbidEvenBids = true;
+      data.forEach((cols, idx) => {
+        const rowNum = idx + 2;
+        const roundNo = idx + 1;
+        if (toInt(cols[0], "Ronda", rowNum) !== roundNo || toInt(cols[1], "Cartas", rowNum) !== roundNo) {
+          throw new Error(`Fila ${rowNum}: las rondas deben ser consecutivas desde 1.`);
+        }
+        const bids = {};
+        const wins = {};
+        const points = {};
+        const newTotals = {};
+        players.forEach((p, k) => {
+          const base = 2 + k * 4;
+          bids[p] = toInt(cols[base], `${p}_Apuesta`, rowNum);
+          wins[p] = toInt(cols[base + 1], `${p}_Victorias`, rowNum);
+          if (bids[p] > roundNo || wins[p] > roundNo) throw new Error(`Fila ${rowNum}: valores superiores a ${roundNo} cartas.`);
+          points[p] = calculateRoundScore(bids[p], wins[p]);
+          newTotals[p] = totals[p] + points[p];
+        });
+        const sum = (m) => players.reduce((a, p) => a + m[p], 0);
+        if (sum(bids) === roundNo) forbidEvenBids = false;
+        if (sum(wins) !== roundNo) throw new Error(`Fila ${rowNum}: las victorias deben sumar ${roundNo}.`);
+        if (maxColumn !== -1 && cols[maxColumn] !== undefined && cols[maxColumn].trim() !== "") {
+          declaredMax = toInt(cols[maxColumn], "Max_Rondas", rowNum);
+        }
+        totals = newTotals;
+        rounds.push({ round: roundNo, bids, wins, points, totals: newTotals });
+      });
+
+      let maxRounds = declaredMax === null ? limit : declaredMax;
+      maxRounds = Math.min(limit, Math.max(maxRounds, rounds.length, 1));
+
+      // Baraja más pequeña (entre las conocidas) que admite todas las rondas.
+      const deckSize = [40, 48, 52, 54, 60].find((d) => Math.floor(d / players.length) >= maxRounds) || TOTAL_CARDS;
+
+      return { started: true, players, deckSize, forbidEvenBids, maxRounds, currentBids: zeroMap(players), currentWins: zeroMap(players), rounds };
+    }
+
+    importCsvBtn.addEventListener("click", () => {
+      if (state.started && state.rounds.length > 0 && !isGameFinished()) {
+        if (!window.confirm("Importar un CSV reemplazará la partida actual. ¿Continuar? (Puedes exportarla antes.)")) return;
+      }
+      importCsvFile.click();
+    });
+
+    importCsvFile.addEventListener("change", () => {
+      const file = importCsvFile.files[0];
+      importCsvFile.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = buildStateFromCsv(String(reader.result));
+          selectedChartStep = null;
+          saveState();
+          fillSetupFromState();
+          render();
+        } catch (err) {
+          window.alert(`No se pudo importar el CSV: ${err.message}`);
+        }
+      };
+      reader.onerror = () => window.alert("No se pudo leer el archivo.");
+      reader.readAsText(file, "utf-8");
+    });
+
+    // ---------- Partida ----------
+
+    undoRoundBtn.addEventListener("click", () => {
+      if (state.rounds.length === 0) return;
+      const last = state.rounds.pop();
+      state.currentBids = { ...last.bids };
+      state.currentWins = { ...last.wins };
+      selectedChartStep = null;
+      saveState();
+      render();
+    });
+
+    saveRoundBtn.addEventListener("click", () => {
+      const cardsInRound = getCurrentRoundNumber();
+      const totalBids = sumValues(state.currentBids);
+      const totalWins = sumValues(state.currentWins);
+      if ((state.forbidEvenBids && totalBids === cardsInRound) || totalWins !== cardsInRound) return;
+
+      const prevTotals = getTotals();
+      const points = {};
+      const totals = {};
+      state.players.forEach((p) => {
+        points[p] = calculateRoundScore(state.currentBids[p], state.currentWins[p]);
+        totals[p] = prevTotals[p] + points[p];
+      });
+
+      state.rounds.push({ round: cardsInRound, bids: { ...state.currentBids }, wins: { ...state.currentWins }, points, totals });
+      state.currentBids = zeroMap(state.players);
+      state.currentWins = zeroMap(state.players);
+      selectedChartStep = null;
+      saveState();
+      render();
+    });
+
+    function updatePlayerField(player, field, nextValue) {
+      const maxVal = getCurrentRoundNumber();
+      let v = parseInt(nextValue, 10);
+      if (Number.isNaN(v) || v < 0) v = 0;
+      if (v > maxVal) v = maxVal;
+      if (field === "bids") state.currentBids[player] = v; else state.currentWins[player] = v;
+      saveState();
+      updateRoundControls();
+    }
+
+    // Eventos delegados (una sola vez) para los steppers de la ronda.
+    inputsGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".step-btn");
+      if (!btn || btn.disabled) return;
+      const p = state.players[Number(btn.dataset.idx)];
+      const field = btn.dataset.field;
+      const current = field === "bids" ? state.currentBids[p] : state.currentWins[p];
+      updatePlayerField(p, field, current + Number(btn.dataset.delta));
+    });
+    inputsGrid.addEventListener("change", (e) => {
+      const input = e.target.closest(".step-input");
+      if (!input) return;
+      updatePlayerField(state.players[Number(input.dataset.idx)], input.dataset.field, input.value);
+    });
+
+    function renderScoreboard() {
+      const totals = getTotals();
+      const lastRound = state.rounds.length > 0 ? state.rounds[state.rounds.length - 1] : null;
+      const maxScore = Math.max(...state.players.map((p) => totals[p]));
+      const hasScore = state.rounds.length > 0;
+      scoreboardEl.dataset.players = state.players.length;
+
+      scoreboardEl.innerHTML = state.players.map((p) => {
+        const isLeader = hasScore && totals[p] === maxScore;
+        const delta = lastRound ? lastRound.points[p] : null;
+        let deltaHtml = `<div class="player-delta delta-zero">—</div>`;
+        if (delta !== null) {
+          const cls = delta > 0 ? "delta-pos" : delta < 0 ? "delta-neg" : "delta-zero";
+          deltaHtml = `<div class="player-delta ${cls}">${formatSigned(delta)}</div>`;
+        }
+        return `
+          <div class="player-card ${isLeader ? "leader" : ""}">
+            ${isLeader ? '<span class="leader-tag">★ Líder</span>' : ""}
+            <div class="player-badge" style="background:${playerColor(p)}">${escapeHtml(initialOf(p))}</div>
+            <div class="player-name">${escapeHtml(p)}</div>
+            <div class="player-score">${totals[p]}</div>
+            ${deltaHtml}
+          </div>`;
+      }).join("");
+    }
+
+    function renderFinishedCard() {
+      if (!isGameFinished()) { finishedCard.classList.add("hidden"); return; }
+      const totals = getTotals();
+      const sorted = [...state.players].sort((a, b) => totals[b] - totals[a]);
+      const topScore = totals[sorted[0]];
+      const winners = sorted.filter((p) => totals[p] === topScore);
+      winnerTitle.textContent = winners.length === 1
+        ? `¡Gana ${winners[0]} con ${topScore} puntos!`
+        : `¡Empate entre ${winners.join(", ")} con ${topScore} puntos!`;
+      winnerSubtitle.textContent = sorted.map((p, idx) => `${idx + 1}.º ${p}: ${totals[p]} pts`).join("  ·  ");
+      extendRoundBtn.classList.toggle("hidden", state.maxRounds >= maxRoundsFor(state.players.length, state.deckSize));
+      finishedCard.classList.remove("hidden");
+    }
+
+    let renderedInputsKey = "";
+
+    function stepperHtml(i, field, value, cards, name, label) {
+      return `
+        <div class="field-group">
+          <span class="field-label">${label}</span>
+          <div class="stepper">
+            <button class="step-btn" type="button" data-idx="${i}" data-field="${field}" data-delta="-1" aria-label="Restar ${label.toLowerCase()} a ${name}">−</button>
+            <input class="step-input" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${cards}" value="${value}" data-idx="${i}" data-field="${field}" aria-label="${label} de ${name}">
+            <button class="step-btn" type="button" data-idx="${i}" data-field="${field}" data-delta="1" aria-label="Sumar ${label.toLowerCase()} a ${name}">+</button>
+          </div>
+        </div>`;
+    }
+
+    /** Reconstruye la estructura de la ronda solo cuando cambian jugadores o ronda. */
+    function renderRoundControls() {
+      if (isGameFinished()) { roundCard.classList.add("hidden"); renderedInputsKey = ""; return; }
+      roundCard.classList.remove("hidden");
+      const cards = getCurrentRoundNumber();
+      const key = `${state.players.join("|")}#${cards}`;
+      if (key !== renderedInputsKey) {
+        renderedInputsKey = key;
+        inputsGrid.innerHTML = state.players.map((p, i) => {
+          const name = escapeHtml(p);
+          return `
+            <div class="player-input-box">
+              <div class="input-player-head">
+                <span class="mini-dot" style="background:${playerColor(p)}"></span>
+                <span>${name}</span>
+              </div>
+              ${stepperHtml(i, "bids", 0, cards, name, "Apuesta")}
+              ${stepperHtml(i, "wins", 0, cards, name, "Victorias reales")}
+              <span class="preview-pts" data-preview="${i}"></span>
+            </div>`;
+        }).join("");
+      }
+      updateRoundControls();
+    }
+
+    /** Actualiza valores, estados y validaciones sin tocar la estructura del DOM. */
+    function updateRoundControls() {
+      const cards = getCurrentRoundNumber();
+      roundTitle.textContent = `Ronda ${cards} de ${state.maxRounds} · ${pluralize(cards, "carta", "cartas")}`;
+      dealerTag.textContent = `Reparte: ${state.players[(cards - 1) % state.players.length]}`;
+      progressBar.style.width = `${Math.round((state.rounds.length / state.maxRounds) * 100)}%`;
+
+      state.players.forEach((p, i) => {
+        [["bids", state.currentBids[p]], ["wins", state.currentWins[p]]].forEach(([field, val]) => {
+          const input = inputsGrid.querySelector(`.step-input[data-idx="${i}"][data-field="${field}"]`);
+          if (input && document.activeElement !== input) input.value = val;
+          const minus = inputsGrid.querySelector(`.step-btn[data-idx="${i}"][data-field="${field}"][data-delta="-1"]`);
+          const plus = inputsGrid.querySelector(`.step-btn[data-idx="${i}"][data-field="${field}"][data-delta="1"]`);
+          if (minus) minus.disabled = val <= 0;
+          if (plus) plus.disabled = val >= cards;
+        });
+        const pts = calculateRoundScore(state.currentBids[p], state.currentWins[p]);
+        const badge = inputsGrid.querySelector(`[data-preview="${i}"]`);
+        if (badge) {
+          badge.textContent = `${formatSigned(pts)} pts`;
+          badge.className = `preview-pts ${pts > 0 ? "preview-ok" : "preview-bad"}`;
+        }
+      });
+
+      const totalBids = sumValues(state.currentBids);
+      const bidsInvalid = state.forbidEvenBids && totalBids === cards;
+      if (bidsInvalid) {
+        bidsValidationBar.className = "status-bar status-error";
+        bidsValidationBar.innerHTML = `<span>Apuestas: ${totalBids} (igual a ${pluralize(cards, "carta", "cartas")})</span><span>Debe ser diferente a ${cards}</span>`;
+      } else if (!state.forbidEvenBids) {
+        bidsValidationBar.className = "status-bar status-neutral";
+        bidsValidationBar.innerHTML = `<span>Apuestas: ${totalBids} · Cartas: ${cards}</span><span>Regla estándar</span>`;
+      } else {
+        bidsValidationBar.className = "status-bar status-ok";
+        bidsValidationBar.innerHTML = `<span>Apuestas: ${totalBids} · Cartas: ${cards}</span><span>Apuestas válidas</span>`;
+      }
+
+      const totalWins = sumValues(state.currentWins);
+      const diff = cards - totalWins;
+      winsValidationBar.className = `status-bar ${diff === 0 ? "status-ok" : "status-warn"}`;
+      let winsMsg = "Victorias completas";
+      if (diff > 0) winsMsg = `Faltan ${pluralize(diff, "victoria", "victorias")}`;
+      if (diff < 0) winsMsg = `Sobran ${pluralize(Math.abs(diff), "victoria", "victorias")}`;
+      winsValidationBar.innerHTML = `<span>Victorias reales: ${totalWins} / ${cards}</span><span>${winsMsg}</span>`;
+
+      saveRoundBtn.disabled = bidsInvalid || diff !== 0;
+    }
+
+    // ---------- Gráfico ----------
+
+    let chartWidth = 0;
+
+    function renderChart() {
+      const totals = getTotals();
+      chartLegend.innerHTML = state.players.map((p) => `
+        <span class="legend-item">
+          <span class="mini-dot" style="background:${playerColor(p)}"></span>
+          <span>${escapeHtml(p)}: ${totals[p]}</span>
+        </span>`).join("");
+
+      if (state.rounds.length === 0) {
+        chartContainer.innerHTML = `<p class="empty-history">El gráfico aparecerá al guardar la primera ronda.</p>`;
+        chartInspector.classList.add("hidden");
+        return;
+      }
+
+      const width = Math.max(320, Math.min(680, chartContainer.clientWidth || 680));
+      chartWidth = chartContainer.clientWidth;
+      const height = width < 480 ? 220 : 250;
+      const pad = { top: 18, right: 16, bottom: 30, left: 40 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      const totalSteps = state.rounds.length;
+      const allValues = [0];
+      state.rounds.forEach((r) => state.players.forEach((p) => allValues.push(r.totals[p])));
+
+      let minVal = Math.min(...allValues);
+      let maxVal = Math.max(...allValues);
+      if (minVal === maxVal) { minVal -= 20; maxVal += 20; }
+
+      const stepUnit = (maxVal - minVal) > 160 ? 50 : (maxVal - minVal) > 80 ? 20 : 10;
+      const yMin = Math.floor(minVal / stepUnit) * stepUnit;
+      const ySpan = Math.max(Math.ceil((Math.ceil(maxVal / stepUnit) * stepUnit - yMin) / (4 * stepUnit)), 1) * 4 * stepUnit;
+      const yMax = yMin + ySpan;
+
+      const xPos = (i) => pad.left + (i / totalSteps) * plotW;
+      const yPos = (val) => pad.top + ((yMax - val) / ySpan) * plotH;
+
+      const gridLines = [];
+      for (let i = 0; i <= 4; i++) {
+        const val = Math.round(yMin + (ySpan * i) / 4);
+        const y = yPos(val);
+        gridLines.push(`
+          <line class="chart-grid-line" x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" />
+          <text class="chart-axis-label" x="${pad.left - 6}" y="${y + 4}" text-anchor="end">${val}</text>`);
+      }
+
+      const zeroLine = (yMin < 0 && yMax > 0)
+        ? `<line class="chart-zero-line" x1="${pad.left}" y1="${yPos(0)}" x2="${width - pad.right}" y2="${yPos(0)}" />` : "";
+
+      const maxLabels = width < 480 ? 7 : 12;
+      const labelStep = totalSteps > maxLabels ? Math.ceil(totalSteps / maxLabels) : 1;
+      const xLabels = [];
+      for (let i = 0; i <= totalSteps; i++) {
+        if (i === 0 || i === totalSteps || i % labelStep === 0) {
+          xLabels.push(`<text class="chart-axis-label" x="${xPos(i)}" y="${height - 8}" text-anchor="middle">${i === 0 ? "0" : `R${i}`}</text>`);
+        }
+      }
+
+      const step = selectedChartStep === null || selectedChartStep > totalSteps ? totalSteps : selectedChartStep;
+
+      const seriesSvg = state.players.map((p) => {
+        const color = playerColor(p);
+        const coords = [{ x: xPos(0), y: yPos(0) }];
+        state.rounds.forEach((r, idx) => coords.push({ x: xPos(idx + 1), y: yPos(r.totals[p]) }));
+        const pointsAttr = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+        const sel = coords[step];
+        return `
+          <polyline fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pointsAttr}" />
+          <circle cx="${sel.x.toFixed(1)}" cy="${sel.y.toFixed(1)}" r="5" fill="${color}" stroke="#0b0d17" stroke-width="1.5" />`;
+      }).join("");
+
+      const bandW = plotW / totalSteps;
+      const bands = Array.from({ length: totalSteps + 1 }, (_, i) =>
+        `<rect class="chart-hit-band" data-step="${i}" x="${(xPos(i) - bandW / 2).toFixed(1)}" y="${pad.top}" width="${bandW.toFixed(1)}" height="${plotH}" />`).join("");
+
+      chartContainer.innerHTML = `
+        <svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Gráfico de evolución de puntos por ronda">
+          ${gridLines.join("")}
+          ${zeroLine}
+          ${xLabels.join("")}
+          <line class="chart-guide" x1="${xPos(step)}" y1="${pad.top}" x2="${xPos(step)}" y2="${pad.top + plotH}" />
+          ${seriesSvg}
+          ${bands}
+        </svg>`;
+
+      // Panel inspector de la ronda seleccionada
+      const rows = state.players.map((p) => {
+        if (step === 0) {
+          return `<div class="inspector-row"><span class="mini-dot" style="background:${playerColor(p)}"></span><span>${escapeHtml(p)}</span><strong>0</strong></div>`;
+        }
+        const r = state.rounds[step - 1];
+        const cls = r.points[p] > 0 ? "delta-pos" : "delta-neg";
+        return `<div class="inspector-row"><span class="mini-dot" style="background:${playerColor(p)}"></span><span>${escapeHtml(p)}</span><strong>${r.totals[p]}</strong><span class="${cls}">(${formatSigned(r.points[p])})</span><span class="hint">${r.bids[p]}→${r.wins[p]}</span></div>`;
+      }).join("");
+      chartInspector.innerHTML = `<div class="chart-inspector-title">${step === 0 ? "Inicio" : `Ronda ${step}`} · pulsa el gráfico para cambiar</div><div class="inspector-grid">${rows}</div>`;
+      chartInspector.classList.remove("hidden");
+    }
+
+    chartContainer.addEventListener("click", (e) => {
+      const band = e.target.closest(".chart-hit-band");
+      if (!band) return;
+      selectedChartStep = Number(band.dataset.step);
+      renderChart();
+    });
+
+    let resizeTimer = null;
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(() => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.started && Math.abs(chartContainer.clientWidth - chartWidth) > 8) renderChart();
+        }, 120);
+      }).observe(chartContainer);
+    }
+
+    // ---------- Historial ----------
+
+    function renderHistory() {
+      const hasRounds = state.rounds.length > 0;
+      undoRoundBtn.classList.toggle("hidden", !hasRounds);
+      exportCsvBtn.classList.toggle("hidden", !hasRounds);
+
+      if (!hasRounds) {
+        historyContainer.innerHTML = `<p class="empty-history">Aún no se ha completado ninguna ronda.</p>`;
+        return;
+      }
+
+      const rows = [...state.rounds].reverse().map((r) => {
+        const cells = state.players.map((p) => {
+          const pts = r.points[p];
+          const cls = pts > 0 ? "delta-pos" : "delta-neg";
+          return `
+            <td>
+              <div class="cell-main">${r.totals[p]} <span class="${cls}" style="font-size: 0.8rem;">(${formatSigned(pts)})</span></div>
+              <div class="cell-meta">Dijo ${r.bids[p]} · Ganó ${r.wins[p]}</div>
+            </td>`;
+        }).join("");
+        return `<tr><td class="round-cell">R${r.round}</td>${cells}</tr>`;
+      }).join("");
+
+      historyContainer.innerHTML = `
+        <div class="table-wrap">
+          <table class="history">
+            <thead><tr><th>Ronda</th>${state.players.map((p) => `<th>${escapeHtml(p)}</th>`).join("")}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function render() {
+      setupView.classList.toggle("hidden", state.started);
+      gameView.classList.toggle("hidden", !state.started);
+      newGameBtn.classList.toggle("hidden", !state.started);
+      rulesBtn.classList.toggle("hidden", !state.started);
+      exportCsvHeaderBtn.classList.toggle("hidden", !state.started);
+
+      if (!state.started) { roundPill.classList.add("hidden"); return; }
+
+      roundPill.classList.remove("hidden");
+      if (isGameFinished()) {
+        roundPill.textContent = `Finalizada · ${pluralize(state.rounds.length, "ronda", "rondas")}`;
+      } else {
+        roundPill.textContent = `Ronda ${getCurrentRoundNumber()} / ${state.maxRounds}`;
+      }
+
+      renderScoreboard();
+      renderFinishedCard();
+      renderRoundControls();
+      renderChart();
+      renderHistory();
+    }
+
+    fillSetupFromState();
+    render();
+  </script>
+</body>
+</html>
